@@ -36,8 +36,8 @@ main>section{margin-top:clamp(3rem,6vw,5rem)}
 .pop span{display:inline-block;animation:pop .6s calc(.15s + var(--i)*.13s) cubic-bezier(.2,.8,.2,1) backwards}@keyframes pop{0%{opacity:0;transform:translateY(50%);color:var(--amber)}45%{color:var(--amber)}}
 /* work */
 .film{position:relative;overflow:hidden}
-.film video{width:100%;height:clamp(24rem,42vw,34rem);object-fit:cover;object-position:50% 100%;mix-blend-mode:lighten;-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)}
-.film .over{position:absolute;inset:0 0 auto;padding:var(--gap);display:grid;grid-template-columns:1.25fr 1fr;gap:1rem 4rem;align-items:end}
+.film{background:#031322}.film video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.film .over{position:absolute;inset:0 auto 0 0;width:46%;padding:var(--gap) 11% 0 var(--gap);display:grid;align-content:start;gap:1rem;background:linear-gradient(90deg,#031322d9 35%,#03132200)}.cap{position:absolute;left:var(--gap);bottom:5rem;font:400 1.15rem var(--mono);color:var(--amber)}.film .note span{max-width:19rem}
 .note{position:absolute;inset:auto var(--gap) .9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .note button{font:400 .92rem var(--mono);color:#fff;background:var(--navy);border:1px solid var(--draw);min-height:2.75rem;padding:0 1rem;cursor:pointer}.note button:hover{color:var(--amber)}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
@@ -92,7 +92,7 @@ footer{margin-top:clamp(3rem,6vw,5rem);border-top:1px solid var(--line);color:va
  nav .wrap{grid-template-columns:minmax(0,1fr);gap:1.25rem;padding-block:1rem 1.25rem}nav img{height:8rem}
  .hero .say,.two,.flip,.teaser,.film .over,.top,.stage{grid-template-columns:minmax(0,1fr)}
  .two>*+*,.teaser .row{border-left:0;border-top:1px solid var(--line)}
- .film{display:flex;flex-direction:column}.film .over{position:static;padding-bottom:0;order:-1}.film video{height:17rem;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 74%,transparent 99%);mask-image:linear-gradient(transparent,#000 25%,#000 74%,transparent 99%)}
+ .film{display:flex;flex-direction:column}.film .over{position:static;width:auto;background:none;padding:var(--gap);order:-1}.film video{aspect-ratio:1.25;object-position:82% 50%}.cap{position:static;padding:.9rem var(--gap) 0}
  .show figure video{flex:none;height:auto;aspect-ratio:1.6}.flip>.txt{order:-1;border-top:0!important}.flip>figure{border-top:1px solid var(--line)}
  .note{position:static;padding:.5rem var(--gap) 1rem}
  .teaser .row{grid-template-columns:repeat(2,1fr)}

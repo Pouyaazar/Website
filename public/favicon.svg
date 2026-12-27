@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0C0C0C" />
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#646973" />
-      <stop offset="1" stop-color="#BBCCD7" />
-    </linearGradient>
-  </defs>
-  <text x="50%" y="50%" dy="0.07em" text-anchor="middle" dominant-baseline="middle"
-    font-family="Kanit, Arial, sans-serif" font-weight="900" font-size="40" fill="url(#g)">P</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#062748"/><path d="M32 12 50 22v20L32 52 14 42V22zM14 22l18 10 18-10M32 32v20" fill="none" stroke="#8fc1f2" stroke-width="4" stroke-linejoin="round"/></svg>

@@ -96,8 +96,11 @@ footer{margin-top:clamp(3rem,6vw,5rem);border-top:1px solid var(--line);color:va
  nav .wrap{grid-template-columns:minmax(0,1fr);gap:1.25rem;padding-block:1rem 1.25rem}nav img{height:8rem}
  .hero .say,.two,.flip,.teaser,.top,.stage{grid-template-columns:minmax(0,1fr)}
  .two>*+*,.teaser .row{border-left:0;border-top:1px solid var(--line)}
- .film video{object-position:74% 50%}.film::before{background:linear-gradient(0deg,#031322eb,#031322a6 48%,#0313221a 66%,#031322b3)}
- .film .wrap{padding-top:2rem}.film .lead{max-width:none}.cap{font-size:1.05rem}.steps{grid-template-columns:minmax(0,1fr);padding-top:12rem;gap:1.4rem}.steps h3{padding-bottom:.5rem;margin-bottom:.6rem;border-width:1px}.film .note{padding-top:1.5rem}
+ .film{display:flex;flex-direction:column;min-height:0;margin:clamp(3rem,6vw,5rem) 1.25rem 0!important;scroll-margin-top:0;border:1px solid var(--line)}.film::before{display:none}.film .wrap{display:contents}
+ .film h2{order:-2;font-size:clamp(2rem,3.9vw,3.4rem);max-width:none;padding:var(--gap) var(--gap) 0}.film .lead{order:-1;font-size:1.14rem;line-height:1.55;color:var(--onnavy);max-width:36rem;margin:0;padding:1rem var(--gap) var(--gap)}
+ .film video{position:static;height:auto;aspect-ratio:1.25;object-position:82% 50%}.cap{font-size:1.15rem;text-transform:none;margin:0;padding:.9rem var(--gap) 0}.film .note{padding:.5rem var(--gap) 1rem}.film .note span{max-width:19rem}
+ .steps{order:1;grid-template-columns:minmax(0,1fr);gap:0;margin:0;padding:0;background:var(--navy)}.steps div{display:grid;grid-template-columns:7rem 1fr;gap:1rem;align-items:baseline;padding:1rem var(--gap);border-top:1px solid var(--line)}
+ .steps h3{font-size:1.45rem;letter-spacing:-.025em;padding:0;margin:0;border:0}.steps p{font-size:1.06rem;line-height:1.48;color:var(--onnavy)}
  .show figure video{flex:none;height:auto;aspect-ratio:1.6}.flip>.txt{order:-1;border-top:0!important}.flip>figure{border-top:1px solid var(--line)}
  .note{position:static;padding:.5rem var(--gap) 1rem}
  .teaser .row{grid-template-columns:repeat(2,1fr)}

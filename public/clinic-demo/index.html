@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirrowell Dental, demo website</title>
+<meta name="description" content="Demo website for a fictional dental clinic: a gold word turns into an X-ray and then into a 3D smile as you scroll.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23d4a374' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 11c4 3 8 4.2 13 4.2S26 14 30 11M4 11c.6 8.500 6 14 13 14s12.400-5.500 13-14'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Figtree;src:url(/clinic-demo/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--bg:#0e0d0b;--raise:#1b1713;--line:#2e2820;--ink:#f3ede0;--soft:#cfc6b6;--mute:#b9ae9c;--cu:#d4a374;--hot:#ffe2b8;--edge:#5b4937}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:0;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font-weight:300;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(36px,4.4vw,60px);line-height:1.12}
+em{font-style:normal;color:var(--cu)}
+a{color:inherit;text-decoration:none}a:hover{color:var(--cu)}
+:focus-visible{outline:2px solid var(--cu);outline-offset:4px;border-radius:4px}
+img{max-width:100%;display:block}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:clamp(20px,5vw,72px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 32px;border:1px solid var(--edge);border-radius:99px;font:inherit;color:var(--ink);background:none;cursor:pointer}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#1a1712;font-weight:500}
+.btn:hover{border-color:var(--cu)}.btn.main:hover{background:#fff;color:#1a1712}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:absolute;inset:0 0 auto;z-index:20}
+@media (min-width:901px){header{position:fixed;transition:background .3s}header .wrap{transition:min-height .3s}header.solid{background:rgba(14,13,11,.94);box-shadow:0 1px 0 var(--line)}header.solid .wrap{min-height:66px}}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:84px}
+.logo{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:500;white-space:nowrap}
+.tag{font-size:13px;font-weight:400;line-height:1;color:var(--cu);border:1px solid var(--edge);border-radius:99px;padding:5px 10px}
+nav{display:flex;gap:34px}
+#burger{display:none;width:48px;height:48px;padding:0;min-height:0;border-radius:50%}
+@media (max-width:900px){#burger{display:flex}.book{display:none!important}
+nav{display:none;position:absolute;inset:76px 20px auto;flex-direction:column;gap:0;background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 22px}nav.on{display:flex}nav a{padding:10px 0}}
+</style>
+<header><div class="wrap">
+<a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#d4a374" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 11c4 3 8 4.200 13 4.200S26 14 30 11"/><path d="M4 11c.6 8.500 6 14 13 14s12.400-5.500 13-14"/><path d="M17 15.200V25M10.500 14.200v8.600M23.500 14.200v8.600"/></svg>Mirrowell Dental<small class="tag">Demo</small></a>
+<nav id="menu" aria-label="Main menu"><a href="#cases">Before and after</a><a href="#services">Treatments</a><a href="#scan">Digital scan</a><a href="#visit">First visit</a><a href="#contact">Hours</a></nav>
+<a class="btn book" href="#form" style="min-height:46px;padding-inline:24px">Book a visit</a>
+<button class="btn" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg width="20" height="12" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 2h20M0 10h20"/></svg></button>
+</div></header>
+
+<style>
+.stage{height:340vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(70% 60% at var(--gx,28%) 58%,#24180f 0,#0e0d0b 72%)}
+#gl,#poster{position:absolute;inset:0;width:100%;height:100%}
+#gl{touch-action:pan-y;cursor:grab;opacity:0}#gl:active{cursor:grabbing}
+#poster{display:none;width:auto;height:auto;inset:auto;max-width:none}
+#ink{position:absolute;pointer-events:none;overflow:visible;opacity:0}
+#sand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dawn{position:absolute;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,transparent,#ffe9c8 14%,#fff6e6 50%,#ffe9c8 86%,transparent);box-shadow:0 0 12px 1px rgba(255,207,150,.8),0 0 56px 10px rgba(255,160,80,.45)}
+.fin{position:absolute;inset:auto 0 clamp(20px,4vh,40px);text-align:center;opacity:0;visibility:hidden;transform:translateY(var(--up,0));padding-inline:24px;pointer-events:none}.fin p{font-size:clamp(28px,3vw,42px);font-weight:300;line-height:1.25;margin-bottom:14px}.fin .btn,.fin button{pointer-events:auto}
+#meet{display:block;margin:14px auto 0;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--edge);color:var(--soft);font:inherit;cursor:pointer}#meet:hover{color:var(--ink);border-color:var(--cu)}
+#tooth{position:absolute;top:50%;right:clamp(24px,5vw,90px);width:min(29vw,390px);transform:translate(26px,-50%);opacity:0;visibility:hidden;transition:opacity .45s,transform .45s,visibility .45s}#tooth.on{opacity:1;visibility:visible;transform:translate(0,-50%)}
+#tooth .num{font-size:15px;color:var(--mute)}#tooth .num b{font-weight:500;color:var(--cu);font-size:20px;margin-right:8px}#tooth h3{font-size:clamp(32px,3.2vw,46px);line-height:1.15}#tooth dl{margin:18px 0 0}#tooth dt{color:var(--cu);font-size:15px;margin-top:12px}#tooth dd{color:var(--soft);line-height:1.85}
+#tooth .safe{margin-top:16px;font-size:14px;line-height:1.7;color:var(--mute)}#tooth .do{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}#tooth button{min-width:48px;min-height:48px;padding:0 14px;border:1px solid var(--edge);border-radius:99px;background:rgba(14,13,11,.5);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}#tooth button:hover{border-color:var(--cu)}#t-link{border-bottom:1px solid var(--cu);padding:6px 0}
+.hero{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none}
+.hero>.wrap{width:100%}.hero .txt{width:min(100%,520px);pointer-events:auto}
+h1{font-size:clamp(44px,5.8vw,86px);line-height:1.04;letter-spacing:-.03em}
+.hero p{margin-top:22px;max-width:450px;font-size:18px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.say{position:absolute;top:67%;transform:translateY(-50%);width:min(20vw,310px);font-size:clamp(20px,1.85vw,30px);font-weight:300;line-height:1.4;opacity:0;pointer-events:none}
+.say.a{left:clamp(20px,5vw,96px)}.say.b{right:clamp(20px,5vw,96px)}
+.bar{position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,163,116,.5) 20%,rgba(212,163,116,.5) 80%,transparent);opacity:0;pointer-events:none}
+.bar i{position:absolute;top:-2px;height:4px;border-radius:4px;background:var(--hot);box-shadow:0 0 10px 1px #ffd9a0,0 0 46px 8px rgba(255,170,90,.55)}
+.hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:15px;color:var(--mute);pointer-events:none}
+@media (max-width:900px){.hero{align-items:flex-end;padding-bottom:52px}.hero p{margin-top:12px;font-size:17px}.row{margin-top:20px}h1{font-size:clamp(38px,10.5vw,56px)}
+.say{top:auto;bottom:9vh;transform:none;width:auto;font-size:21px;text-align:center}.say.a,.say.b{right:24px;left:24px}.hint{bottom:12px}.row .btn{padding-inline:24px;min-height:50px}
+#tooth{top:auto;bottom:0;right:0;left:0;width:auto;padding:16px 22px 22px;background:linear-gradient(transparent,rgba(14,13,11,.94) 13%);transform:translateY(30px)}#tooth.on{transform:none}#tooth h3{font-size:29px}#tooth dl{margin-top:4px}#tooth dt{margin-top:6px}#tooth dd{font-size:16px;line-height:1.7}#tooth .safe{margin-top:8px;font-size:13px}#tooth .do{margin-top:12px;gap:8px}#tooth button{padding:0 12px}}
+</style>
+<main id="top">
+<section class="stage" id="stage" aria-label="3D smile">
+<div class="pin" id="pin">
+<img id="poster" src="/clinic-demo/smile.webp" alt="3D smile with natural teeth and pink gums">
+<canvas id="gl" role="img" aria-label="3D smile you can turn by dragging"></canvas>
+<svg id="ink" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d08a"/><stop offset=".55" stop-color="#c98f4c"/><stop offset="1" stop-color="#8f5a2c"/></linearGradient></defs><path fill="url(#gold)"/></svg>
+<canvas id="sand" aria-hidden="true"></canvas>
+<div id="dawn" aria-hidden="true"></div>
+<div class="bar" id="bar"><i></i></div>
+<div class="hero" id="hero"><div class="wrap"><div class="txt">
+<h1>A natural smile, <em>made for you</em></h1>
+<p>You see your treatment plan and its cost before any work begins.</p>
+<div class="row"><a class="btn main" href="#form">Book a visit</a><a class="btn" href="#services">See treatments</a></div>
+</div></div></div>
+<p class="say a" id="sayA">A good smile is more than <em>what you can see</em>.</p>
+<p class="say b" id="sayB">Before any treatment, we also check the <em>roots and the bone</em> that hold your teeth.</p>
+<div class="fin" id="fin"><p>Now it’s <em>your smile’s</em> turn.</p><a class="btn main" href="#form">Book a visit</a><button id="meet" type="button">Tap any tooth to get to know it</button></div>
+<div id="tooth" role="region" aria-label="About this tooth" aria-live="polite" inert>
+<p class="num"><b id="t-num"></b><span id="t-side"></span></p><h3 id="t-name"></h3>
+<dl><dt>What it does</dt><dd id="t-job"></dd><dt>Common problems</dt><dd id="t-care"></dd></dl>
+<p class="safe">General information only. It doesn’t replace a check-up. Related treatment: <a id="t-link" href="#services"></a></p>
+<div class="do"><button id="t-prev" type="button" aria-label="Previous tooth">Previous</button><button id="t-next" type="button" aria-label="Next tooth">Next</button><button id="t-jaw" type="button">Other jaw</button><button id="t-close" type="button">Close</button></div>
+</div>
+<p class="hint" id="hint">Scroll down</p>
+</div>
+</section>
+
+<style>
+#doctor{padding-block:clamp(80px,10vw,150px)}#doctor .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:44px clamp(40px,7vw,100px)}
+.face{flex:0 1 480px;margin:0}.face img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:8px}
+.words{flex:1 1 340px}.facts small{display:block;font-size:14px;line-height:1.7;color:var(--mute)}.words h2{font-size:clamp(40px,5vw,68px)}dl.facts{display:grid;grid-template-columns:auto 1fr;margin-top:36px}.facts dt,.facts dd{padding-block:15px;border-top:1px solid var(--line)}.facts dt{color:var(--mute);padding-right:40px}
+#visit{background:#f3ede0;color:#1a1712;padding-block:clamp(72px,9vw,130px)}
+#visit .wrap{display:flex;flex-wrap:wrap;gap:44px 96px}#visit em{color:#85512a}#visit p{color:#4a4238}
+#visit h2{font-weight:400}#visit details{border-top:1px solid #cdbfa6;padding:20px 0}#visit details:last-child{border-bottom:1px solid #cdbfa6}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:44px;font-size:23px}summary::-webkit-details-marker{display:none}
+summary svg{flex:none;transition:transform .3s}details[open] summary svg{transform:rotate(45deg)}
+</style>
+<style>
+#cases{padding-block:clamp(80px,10vw,150px) clamp(80px,10vw,150px)}#cases .wrap{max-width:1120px}.wipe,.turn{max-width:max(560px,calc((100svh - 330px)*16/9));margin-inline:auto}#cases h2{font-size:clamp(34px,4.4vw,58px)}#cases .lead{margin:12px 0 28px;color:var(--soft);max-width:560px}
+.wipe{--x:0%;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--raise);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.wipe .old{clip-path:inset(0 var(--x) 0 0)}
+.ray{position:absolute;inset-block:0;right:var(--x);width:3px;margin-right:-1.5px;background:linear-gradient(transparent,#ffe9cf 14%,#ffe9cf 86%,transparent);box-shadow:0 0 14px 3px rgba(240,168,104,.8),0 0 64px 16px rgba(224,144,80,.4);pointer-events:none}
+.ray svg{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;padding:11px;border-radius:50%;border:1px solid var(--cu);background:rgba(20,15,11,.72);color:var(--hot)}
+.when{position:absolute;top:14px;padding:2px 15px;border-radius:20px;background:rgba(14,13,11,.78);font-size:16px;pointer-events:none;transition:opacity .25s}.when.o{left:14px}.when.n{right:14px;color:var(--hot)}
+.turn{display:flex;align-items:center;gap:16px;margin-top:18px}.turn>div{flex:1;min-height:92px}.turn .btn{flex:none;width:54px;min-height:54px;padding:0;border-radius:50%}
+#cases .about{display:flex;flex-wrap:wrap;gap:4px 18px}#cases .about b{font-weight:500;color:var(--hot)}#cases .about span{color:var(--soft)}#cases .desc:empty{display:none}#cases .desc{margin-top:6px;max-width:640px;color:var(--soft)}
+@media(max-width:900px){#cases .wrap{padding-inline:20px}.turn{gap:10px;align-items:flex-start}.turn .btn{width:50px;min-height:50px}}
+</style>
+<section id="cases"><div class="wrap">
+<h2>Before and <em>after</em></h2>
+<p class="lead">Drag the line to compare. These are 3D simulations, not photos of patients.</p>
+<div class="wipe" id="wipe" role="slider" tabindex="0" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+<div class="turn"><div aria-live="polite"><p class="about"><b id="case-n"></b><span id="case-t"></span></p><p class="desc" id="case-d"></p></div>
+<button class="btn" id="case-prev" type="button" aria-label="Previous example"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg></button><button class="btn" id="case-next" type="button" aria-label="Next example"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 8 8-8 8"/></svg></button></div>
+</div></section>
+
+<style>
+#services{padding-block:0 clamp(72px,9vw,130px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 64px;margin-bottom:44px}.head p{flex:0 1 420px;color:var(--soft)}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));column-gap:56px}
+.list button{display:flex;align-items:center;gap:20px;width:100%;min-height:112px;padding:12px 8px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:21px;line-height:1.6;text-align:start;cursor:pointer;transition:background .25s}
+.list button:hover{background:var(--raise)}.list img{flex:none;width:88px;height:88px;object-fit:contain}
+.list span{flex:1}.list i{display:block;font-style:normal;font-size:15px;line-height:1.5;color:var(--mute)}.list svg{flex:none;color:var(--cu)}.list .play{width:40px;height:40px;padding:11px 10px 11px 12px;border:1px solid var(--edge);border-radius:50%}.list button:hover .play{border-color:var(--cu)}
+</style>
+<section id="services"><div class="wrap">
+<div class="head"><h2>All <em>treatments</em></h2><p>The cost of each treatment is agreed after your check-up and before work starts.</p></div>
+<div class="list" id="list"></div>
+<p class="note">Tap a treatment to see how it’s done. The pictures are 3D simulations, not photos of patients.</p>
+</div></section>
+
+<style>
+html:has(#care[open]){overflow:hidden}#care [hidden]{display:none}
+#care{width:min(1040px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:#12100d;color:var(--ink);overflow:auto;overscroll-behavior:contain}#care::backdrop{background:rgba(6,5,4,.82)}
+#care[open]{animation:rise .35s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+#care .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px clamp(24px,4vw,56px);padding:44px clamp(24px,4vw,56px)}
+#care h3{font-size:clamp(32px,3.6vw,48px);line-height:1.12}#care h3 em{color:#e5b483}#care .txt>p{margin-top:12px;color:var(--soft)}
+#care .x{position:absolute;top:12px;right:12px;z-index:2;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:rgba(18,16,13,.8)}#care .do{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}#care .do .btn{min-height:52px;padding-inline:26px}
+.now{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}.now li{counter-increment:n;display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);color:var(--mute);opacity:.5;transition:opacity .5s,color .5s}.now li::before{content:counter(n);min-width:18px;color:var(--cu)}.now li.on{opacity:1;color:#ffdcb4}.now li.past{opacity:.85}
+.obj{position:relative;width:100%;aspect-ratio:1}.obj.wide{aspect-ratio:800/448}
+.obj .n,.obj .n>*{position:absolute;inset:0;width:100%;height:100%;max-width:none}.obj .n>*{will-change:transform}
+.obj .strip{background-size:100% 1000%;background-position:0 0;-webkit-mask-image:linear-gradient(transparent 4%,#000 24%);mask-image:linear-gradient(transparent 4%,#000 24%)}
+.obj .fade{-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 34%,#000 66%,transparent 82%),linear-gradient(#000 60%,transparent 88%);mask-image:linear-gradient(90deg,transparent 18%,#000 34%,#000 66%,transparent 82%),linear-gradient(#000 60%,transparent 88%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.obj .spin{overflow:hidden;direction:ltr}.obj .spin i{display:block;height:100%;width:2000%;background:url(/clinic-demo/implant-spin.webp) 0 0/100% 100%}
+.obj .canal{-webkit-mask:url(/clinic-demo/root-canal.webp) 0 0/100% 100%;mask:url(/clinic-demo/root-canal.webp) 0 0/100% 100%}.obj .canal i{position:absolute;inset:0}
+#care-see{overflow:clip;overflow-clip-margin:18px}
+#care .obj .chips img{position:absolute;inset:0;width:100%;height:100%}
+.obj .n>.turn{top:34.878%;bottom:auto;height:60.976%;background:url(/clinic-demo/denture-turn.webp) 0 0/100% 1000%}
+.obj .light{background:radial-gradient(34% 30% at 47% 78%,rgba(190,220,255,.95),rgba(60,120,255,.62) 45%,rgba(40,90,255,0));mix-blend-mode:screen}
+.obj .shine{overflow:hidden;-webkit-mask:url(/clinic-demo/comp-3.webp) 0 0/100% 100%;mask:url(/clinic-demo/comp-3.webp) 0 0/100% 100%}.obj .shine i{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%)}
+.obj .numb{background:radial-gradient(12% 9% at 36% 50%,rgba(255,244,225,.85),transparent),radial-gradient(12% 9% at 64% 50%,rgba(255,244,225,.85),transparent)}
+.obj .chip{position:absolute;inset:auto;width:auto;height:auto;background-image:url(/clinic-demo/white-chips.webp);background-repeat:no-repeat}
+.note{margin-top:28px;font-size:14px;color:var(--mute)}
+@media (max-width:900px){#care{width:100%;height:fit-content;max-height:94dvh;margin:auto 0 0;border-width:1px 0 0;border-radius:18px 18px 0 0}#care .in{grid-template-columns:minmax(0,1fr);gap:0;padding:26px 20px max(20px,env(safe-area-inset-bottom))}#care .see{order:0;width:min(74vw,34dvh);margin-inline:auto}#care h3{font-size:30px}#care .txt>p{margin-top:6px;font-size:16px;line-height:1.75}.now{margin-top:12px}.now li{padding:6px 0;font-size:16px}#care .do{margin-top:16px;flex-wrap:nowrap}#care .do .btn{flex:1;padding-inline:12px}#care .do .main{flex:1.5}}
+@media (max-width:900px) and (max-height:640px){#care .in{padding-top:16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}#care .see{width:min(60vw,28dvh)}#care h3{font-size:25px}#care .txt>p{margin-top:2px;font-size:15px;line-height:1.6}.now{margin-top:6px}.now li{padding:3px 0;font-size:15px}#care .do{margin-top:10px}}
+</style>
+<dialog id="care" aria-labelledby="care-h"><button class="btn x" type="button" aria-label="Close"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2 2 14"/></svg></button>
+<div class="in"><div class="see" id="care-see"></div><div class="txt"><h3 id="care-h"></h3><p id="care-p"></p><ol class="now" id="care-now"></ol>
+<div class="do"><a class="btn main" id="care-book" href="#form">Book a visit</a><button class="btn" id="care-again" type="button">Play again</button></div></div></div></dialog>
+
+<style>
+#scan{scroll-margin-top:90px;padding-block:0 clamp(80px,10vw,150px)}#scan .wrap{display:flex;align-items:center;gap:clamp(36px,7vw,110px)}#scan .scan-t{flex:1 1 380px}#scan .scan-t>p{margin-top:18px;max-width:460px;color:var(--soft)}#scan .scan-t .small{font-size:15px;line-height:1.8;color:var(--mute)}
+#scan figure{flex:0 1 480px;margin:0;position:relative}#scan video{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:10px;border:1px solid var(--line);background:#0e0d0b}
+#scan .ctl{position:absolute;bottom:14px;right:14px;display:flex;gap:10px}#scan .ctl button{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:rgba(14,13,11,.78)}#scan .ctl svg{width:20px;height:20px}#scan .ctl button[aria-pressed=false] .y,#scan .ctl button[aria-pressed=true] .n{display:none}
+@media (max-width:900px){#scan .wrap{flex-direction:column;align-items:stretch;gap:28px}#scan .scan-t,#scan figure{flex:none}#scan figure{width:100%;max-width:520px;margin-inline:auto}}
+</style>
+<section id="scan"><div class="wrap">
+<div class="scan-t"><h2>Digital <em>impressions</em></h2>
+<p>No trays and no putty. A small camera scans your teeth with light, and you see the 3D model of them on the screen.</p>
+<p class="small">This film is a 3D simulation.</p></div>
+<figure><video id="film" src="/clinic-demo/scan.mp4" poster="/clinic-demo/scan.webp" width="720" height="900" muted loop playsinline preload="none" aria-label="Simulated film of teeth being scanned with a handheld scanner"></video>
+<div class="ctl"><button class="btn" id="film-play" type="button" aria-pressed="false" aria-label="Play film"><svg class="n" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.500v13l11-6.500z"/></svg><svg class="y" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.500h3.500v13H5zM11.500 3.500H15v13h-3.500z"/></svg></button></div></figure>
+</div></section>
+
+<style>
+#pay{background:#f3ede0;color:#1a1712;padding-block:clamp(72px,9vw,130px)}#pay~#visit{padding-top:0}#pay~#visit .wrap::before{content:"";flex:0 0 100%;border-top:1px solid #cdbfa6;margin-bottom:clamp(4px,2vw,36px)}#pay h2{font-weight:400}#pay em{color:#85512a}
+#pay p{color:#4a4238}#pay .lead{margin-top:14px;max-width:560px}
+#pay ol{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:p}#pay li{counter-increment:p;line-height:1.8}#pay li::before{content:counter(p,persian);display:block;font-size:30px;font-weight:300;line-height:1.4;color:#85512a}
+#pay .row{margin-top:32px}#pay .btn{border-color:#b9a88b;color:#1a1712}#pay .btn:hover{border-color:#85512a}#pay .main{background:#1a1712;border-color:#1a1712;color:#f3ede0}#pay .main:hover{background:#33291d}
+#pay .small{margin-top:24px;max-width:640px;font-size:15px;line-height:1.8}
+@media (max-width:900px){#pay ol{grid-template-columns:1fr;gap:0;margin-top:22px}#pay li{display:flex;align-items:baseline;gap:16px;padding:12px 0;border-top:1px solid #ddd0b8}#pay li::before{flex:none;width:20px;font-size:22px}#pay .btn{flex:1 1 100%}}
+.tick{display:flex;align-items:flex-start;gap:12px;cursor:pointer}.tick input{flex:none;width:24px;height:24px;min-height:0;margin:3px 0 0;padding:0;accent-color:var(--cu)}
+</style>
+<section id="visit"><div class="wrap">
+<div style="flex:1 1 320px"><h2>Your first visit, <em>calm and simple</em></h2><p style="margin-top:18px;max-width:400px">If dental visits make you nervous, tell us when you book and we’ll set aside more time for you.</p></div>
+<div style="flex:1.3 1 360px" id="steps"></div>
+</div></section>
+
+<style>
+#contact{padding-block:clamp(72px,9vw,130px)}#contact .wrap{display:flex;flex-wrap:wrap;gap:56px 88px}
+form{flex:1 1 360px;align-self:flex-start;background:var(--raise);border-radius:6px;padding:clamp(24px,3.5vw,46px);display:flex;flex-direction:column;gap:20px}
+.tel{color:var(--hot);white-space:nowrap;text-decoration:underline;text-decoration-color:var(--cu);text-underline-offset:6px}.days{list-style:none;margin:0;padding:0;max-width:300px}.days li{display:flex;justify-content:space-between;gap:20px;padding:3px 0}.days li span+span{white-space:nowrap}.days .off{color:var(--mute)}#contact .facts dt{white-space:nowrap}@media(max-width:900px){#contact .facts dt{padding-right:22px}}
+label{color:var(--soft)}input,select{display:block;width:100%;margin-top:6px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #6b5844;border-radius:6px;padding:9px 16px;min-height:52px}
+@media(min-width:901px) and (max-width:1240px){#menu{gap:clamp(10px,1.5vw,20px)}#menu a,header .btn,header a{white-space:nowrap;font-size:14px}header .btn{padding-inline:18px}}
+footer{border-top:1px solid var(--line);text-align:center;padding-block:20px 40px}
+.sign{display:block;width:min(84vw,800px);height:auto;margin:34px auto 22px;fill:var(--cu);overflow:visible}
+footer div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 32px}footer a{padding:9px 0}
+</style>
+<section id="contact"><div class="wrap">
+<div style="flex:1 1 360px"><h2>Start with a <em>consultation</em></h2>
+<dl class="facts" style="margin-top:28px"><dt>Opening hours</dt><dd><ul class="days"><li><span>Monday</span><span>9:00 to 18:00</span></li><li><span>Tuesday</span><span>9:00 to 18:00</span></li><li><span>Wednesday</span><span>11:00 to 20:00</span></li><li><span>Thursday</span><span>9:00 to 18:00</span></li><li><span>Friday</span><span>9:00 to 15:00</span></li><li class=off><span>Saturday</span><span>Closed</span></li><li class=off><span>Sunday</span><span>Closed</span></li></ul></dd></dl><p style="margin-top:28px;max-width:420px;color:var(--mute)">Mirrowell Dental is a fictional clinic, so this demo shows no address or phone number.</p></div>
+<form id="form"><h3 style="font-size:28px;font-weight:400">Request a visit</h3>
+<label>Full name<input id="f-name" type="text" autocomplete="off" required></label>
+<label>Mobile number<input id="f-phone" type="tel" autocomplete="off" required></label>
+<label>What is it for?<select id="f-kind"></select></label>
+<button class="btn main" type="submit">Send request</button>
+<p id="sent" aria-live="polite" style="font-size:15px;color:var(--mute)">This is a demo form. Nothing you type is sent or saved.</p></form>
+</div></section>
+</main>
+<footer><svg class="sign" viewBox="0 0 6558 680" role="img" aria-label="Mirrowell Dental"><path d="M50 680Q28 680 14 666Q0 652 0 627Q0 613 5.5 595.5Q11 578 24 558Q47 522 83.5 477.5Q120 433 161 389Q202 345 238.5 308.5Q275 272 297 252Q307 222 316.5 190Q326 158 336 124Q308 150 272.5 163Q237 176 206 178H205Q195 178 195 171Q195 163 207 162Q236 159 267 139.5Q298 120 324.5 89.5Q351 59 365 24Q367 18 378.5 15Q390 12 403 12Q414 12 422.5 14.5Q431 17 429 24Q411 70 394 112.5Q377 155 361 195Q420 145 471.5 111.5Q523 78 555 76Q612 73 644.5 95Q677 117 690.5 153.5Q704 190 704 231Q704 241 703.5 250Q703 259 702 268Q697 314 682 373Q667 432 650 483Q648 488 644 500.5Q640 513 643 513Q644 513 653 500Q678 459 701.5 419.5Q725 380 752 338Q792 276 839.5 213Q887 150 935 100Q954 80 974.5 70Q995 60 1013 60Q1033 60 1046.5 73.5Q1060 87 1060 115Q1060 122 1058.5 130.5Q1057 139 1055 149Q1043 197 1027 237Q1011 277 995 315.5Q979 354 966.5 396Q954 438 949 489Q948 498 947.5 506Q947 514 947 521Q947 555 957 570.5Q967 586 983 586Q1002 586 1027.5 569.5Q1053 553 1079 528.5Q1105 504 1126 480.5Q1147 457 1157 443Q1159 440 1163 440Q1167 440 1170 443Q1173 446 1170 451Q1157 471 1133.5 497.5Q1110 524 1084.5 548.5Q1059 573 1039 588Q1024 599 1004.5 606Q985 613 966 613Q944 613 926 602Q908 591 901 564Q898 554 897 543Q896 532 896 520Q896 478 908 426.5Q920 375 938 323.5Q956 272 972.5 229.5Q989 187 998 162Q1005 148 1005 136Q1005 115 987 115Q972 115 952 132Q923 157 888.5 197Q854 237 818.5 285Q783 333 749.5 383.5Q716 434 688.5 480.5Q661 527 644 563Q637 578 628 578Q621 578 614.5 569Q608 560 604.5 549.5Q601 539 603 535Q616 503 627 456.5Q638 410 645 357.5Q652 305 652 257Q652 193 636 148.5Q620 104 580 104Q554 104 514 126Q474 148 427.5 185Q381 222 332 267Q323 289 305.5 331Q288 373 264.5 424Q241 475 212.5 525.5Q184 576 154 614Q127 648 100 664Q73 680 50 680ZM55 645Q81 645 108.5 617.5Q136 590 163.5 547.5Q191 505 214 459Q237 413 253.5 374Q270 335 277 316Q249 343 218 375.5Q187 408 157.5 441.5Q128 475 104 504Q80 533 66 552Q50 574 42.5 591.5Q35 609 35 622Q35 645 55 645ZM1302 255Q1289 255 1275 252.5Q1261 250 1261 234Q1261 231 1274.5 220Q1288 209 1302.5 197.5Q1317 186 1320 184Q1337 170 1341 170Q1346 170 1341 183Q1336 196 1336 206Q1336 211 1330 223Q1324 235 1316 245Q1308 255 1302 255ZM1193 613Q1175 613 1160.5 605Q1146 597 1139 575Q1138 572 1137.5 569Q1137 566 1137 562Q1137 542 1146 512Q1155 482 1168 454Q1162 462 1154 473.5Q1146 485 1131 503Q1127 507 1122 507Q1115 507 1115 499Q1115 493 1119 489Q1145 456 1165.5 430Q1186 404 1196 386Q1196 385 1195.5 384.5Q1195 384 1195 383Q1195 380 1198 374Q1206 350 1214.5 333.5Q1223 317 1233 315Q1235 315 1237 314.5Q1239 314 1241 314Q1252 314 1261 319Q1270 324 1270 334Q1270 343 1263.5 356Q1257 369 1247 388Q1225 434 1207.5 471.5Q1190 509 1188 533Q1187 537 1187 540.5Q1187 544 1187 548Q1187 588 1213 588Q1229 588 1254 570.5Q1279 553 1305 527.5Q1331 502 1352.5 478.5Q1374 455 1382 443Q1385 440 1388 440Q1392 440 1394.5 443Q1397 446 1395 451Q1386 468 1364.5 493.5Q1343 519 1316.5 544.5Q1290 570 1265 588Q1252 598 1232.5 605.5Q1213 613 1193 613ZM1502 615Q1485 615 1472 607.5Q1459 600 1454 579Q1451 568 1451 557Q1451 527 1466.5 498.5Q1482 470 1503 445.5Q1524 421 1539 404Q1547 396 1557.5 383Q1568 370 1568 357Q1568 349 1560 341.5Q1552 334 1531 331Q1519 329 1508.5 327.5Q1498 326 1487 326Q1459 364 1432.5 402.5Q1406 441 1376 478Q1369 485 1364 485Q1358 485 1358 479Q1358 473 1364 467Q1418 401 1457 326Q1452 326 1442 325.5Q1432 325 1426 324Q1419 322 1415 318Q1411 314 1411 310Q1411 304 1416 303Q1429 299 1444 291Q1459 283 1472 270Q1486 256 1498 240.5Q1510 225 1517 217Q1524 212 1532 212Q1537 212 1541.5 215Q1546 218 1546 224Q1546 231 1540 242Q1531 256 1520.5 273Q1510 290 1501 304Q1519 305 1537 306Q1555 307 1574 307Q1584 307 1593.5 306.5Q1603 306 1613 306Q1643 306 1643 321Q1643 331 1632.5 345.5Q1622 360 1607 377Q1573 416 1549 459Q1525 502 1517 525Q1509 549 1509 561Q1509 585 1528 585Q1545 585 1569.5 568Q1594 551 1620 526.5Q1646 502 1667 478.5Q1688 455 1697 443Q1699 440 1703 440Q1707 440 1710 443.5Q1713 447 1710 452Q1699 469 1678 494.5Q1657 520 1631 545Q1605 570 1580 588Q1567 598 1544.5 606.5Q1522 615 1502 615ZM1816 615Q1799 615 1786 607.5Q1773 600 1768 579Q1765 568 1765 557Q1765 527 1780.5 498.5Q1796 470 1817 445.5Q1838 421 1853 404Q1861 396 1871.5 383Q1882 370 1882 357Q1882 349 1874 341.5Q1866 334 1845 331Q1833 329 1822.5 327.5Q1812 326 1801 326Q1773 364 1746.5 402.5Q1720 441 1690 478Q1683 485 1678 485Q1672 485 1672 479Q1672 473 1678 467Q1732 401 1771 326Q1766 326 1756 325.5Q1746 325 1740 324Q1733 322 1729 318Q1725 314 1725 310Q1725 304 1730 303Q1743 299 1758 291Q1773 283 1786 270Q1800 256 1812 240.5Q1824 225 1831 217Q1838 212 1846 212Q1851 212 1855.5 215Q1860 218 1860 224Q1860 231 1854 242Q1845 256 1834.5 273Q1824 290 1815 304Q1833 305 1851 306Q1869 307 1888 307Q1898 307 1907.5 306.5Q1917 306 1927 306Q1957 306 1957 321Q1957 331 1946.5 345.5Q1936 360 1921 377Q1887 416 1863 459Q1839 502 1831 525Q1823 549 1823 561Q1823 585 1842 585Q1859 585 1883.5 568Q1908 551 1934 526.5Q1960 502 1981 478.5Q2002 455 2011 443Q2013 440 2017 440Q2021 440 2024 443.5Q2027 447 2024 452Q2013 469 1992 494.5Q1971 520 1945 545Q1919 570 1894 588Q1881 598 1858.5 606.5Q1836 615 1816 615ZM2076 614Q2048 614 2027 601Q1992 580 1992 525Q1992 502 2000 472Q2007 447 2025 417.5Q2043 388 2067.5 361Q2092 334 2121 317Q2150 300 2179 300Q2191 300 2200 303Q2212 307 2220.5 317.5Q2229 328 2229 344Q2229 361 2220.5 363Q2212 365 2212 359Q2212 357 2212.5 355Q2213 353 2213 352Q2213 344 2208.5 337.5Q2204 331 2192 331Q2176 331 2152.5 348Q2129 365 2104.5 393.5Q2080 422 2061.5 456Q2043 490 2037 524Q2036 529 2035.5 533.5Q2035 538 2035 543Q2035 566 2045.5 581.5Q2056 597 2079 597Q2107 597 2133 575.5Q2159 554 2179.5 524Q2200 494 2210 471Q2218 453 2221 440Q2224 427 2224 418Q2224 410 2222.5 404Q2221 398 2219 394Q2217 388 2217 385Q2217 377 2223.5 372Q2230 367 2237 367Q2243 367 2250 371Q2258 373 2272 374Q2286 375 2302 375Q2319 375 2336.5 374Q2354 373 2367 370Q2369 369 2373 369Q2380 369 2380 373Q2380 377 2373 380Q2338 396 2310.5 397Q2283 398 2263 398Q2265 423 2252 451.5Q2239 480 2225 502Q2208 527 2186 553Q2164 579 2137 596.5Q2110 614 2076 614ZM2624 606Q2605 606 2589 597.5Q2573 589 2566 568Q2559 545 2559 511Q2559 494 2561.5 476.5Q2564 459 2568 446Q2563 455 2549 479.5Q2535 504 2514 532.5Q2493 561 2466.5 581.5Q2440 602 2409 602Q2369 602 2354 581.5Q2339 561 2339 532Q2339 497 2353.5 459.5Q2368 422 2383 400Q2390 390 2404 370Q2418 350 2431.5 332.5Q2445 315 2450 313Q2456 311 2463 310Q2470 309 2477 309Q2493 309 2503 315Q2513 318 2513 325Q2513 328 2508 333Q2497 342 2473 369Q2449 396 2425.5 430.5Q2402 465 2390 499Q2377 531 2377 552Q2377 582 2399 582Q2420 582 2459 551Q2487 529 2513 496Q2539 463 2561.5 426.5Q2584 390 2602 359Q2605 352 2619 352Q2636 352 2652.5 359.5Q2669 367 2662 377Q2633 424 2618 478Q2615 490 2611.5 507.5Q2608 525 2608 542Q2608 560 2614 573Q2620 586 2636 586Q2644 586 2652.5 583.5Q2661 581 2672 574Q2710 554 2746.5 519.5Q2783 485 2811 442.5Q2839 400 2848 359Q2851 347 2851 330Q2851 310 2844.5 291.5Q2838 273 2821 266Q2815 264 2808 263.5Q2801 263 2793 264H2791Q2786 264 2786 259Q2786 254 2791 252Q2803 249 2822 249Q2840 249 2858.5 255Q2877 261 2884 278Q2892 297 2892 316Q2892 353 2870.5 395Q2849 437 2816 476Q2790 508 2758 536Q2726 564 2703 580Q2690 590 2668.5 598Q2647 606 2624 606ZM2985 618Q2940 618 2907 597Q2874 576 2874 533Q2874 510 2888 477Q2898 454 2925 424Q2952 394 2988 365.5Q3024 337 3061 318.5Q3098 300 3128 300Q3139 300 3148 303Q3165 309 3171.5 322Q3178 335 3178 349Q3178 362 3174 374Q3170 386 3164 395Q3146 422 3112.5 443Q3079 464 3044.5 476Q3010 488 2988 490H2986Q2973 490 2973 482Q2973 477 2981 477Q3005 475 3041.5 454.5Q3078 434 3106 412Q3118 402 3134.5 384Q3151 366 3151 349Q3151 331 3134 331Q3125 331 3115.5 335Q3106 339 3100 341Q3071 355 3036 384.5Q3001 414 2972.5 450.5Q2944 487 2933 524Q2930 532 2929 539.5Q2928 547 2928 554Q2928 578 2943.5 588Q2959 598 2981 598Q3014 598 3049 583.5Q3084 569 3117 546Q3150 523 3177.5 496.5Q3205 470 3224 445Q3227 441 3231 440.5Q3235 440 3236 442Q3240 443 3240 447.5Q3240 452 3238 456Q3210 495 3170.5 532Q3131 569 3083.5 593.5Q3036 618 2985 618ZM3277 613Q3235 613 3218.5 592Q3202 571 3202 540Q3202 511 3215.5 467Q3229 423 3251 372Q3273 321 3298.5 270.5Q3324 220 3349.5 177.5Q3375 135 3394 109Q3413 84 3435 59Q3457 34 3484 17Q3511 0 3545 0Q3568 0 3584.5 12.5Q3601 25 3601 50Q3601 60 3597.5 73Q3594 86 3586 100Q3525 206 3440.5 296Q3356 386 3262 463Q3258 478 3254.5 490Q3251 502 3249 509Q3248 514 3248 519.5Q3248 525 3248 530Q3248 554 3256 572Q3264 590 3283 590Q3301 590 3327.5 572.5Q3354 555 3381 529.5Q3408 504 3430 480Q3452 456 3461 443Q3464 440 3467 440Q3471 440 3473.5 444Q3476 448 3473 454Q3463 471 3441 496Q3419 521 3392 546.5Q3365 572 3340 591Q3309 613 3277 613ZM3276 423Q3314 397 3355 355.5Q3396 314 3435.5 265Q3475 216 3507.5 168Q3540 120 3560 81Q3566 70 3568.5 61.5Q3571 53 3571 46Q3571 27 3555 27Q3541 27 3520 42Q3466 84 3420 149.5Q3374 215 3338 287Q3302 359 3276 423ZM3511 613Q3469 613 3452.5 592Q3436 571 3436 540Q3436 511 3449.5 467Q3463 423 3485 372Q3507 321 3532.5 270.5Q3558 220 3583.5 177.5Q3609 135 3628 109Q3647 84 3669 59Q3691 34 3718 17Q3745 0 3779 0Q3802 0 3818.5 12.5Q3835 25 3835 50Q3835 60 3831.5 73Q3828 86 3820 100Q3759 206 3674.5 296Q3590 386 3496 463Q3492 478 3488.5 490Q3485 502 3483 509Q3482 514 3482 519.5Q3482 525 3482 530Q3482 554 3490 572Q3498 590 3517 590Q3535 590 3561.5 572.5Q3588 555 3615 529.5Q3642 504 3664 480Q3686 456 3695 443Q3698 440 3701 440Q3705 440 3707.5 444Q3710 448 3707 454Q3697 471 3675 496Q3653 521 3626 546.5Q3599 572 3574 591Q3543 613 3511 613ZM3510 423Q3548 397 3589 355.5Q3630 314 3669.5 265Q3709 216 3741.5 168Q3774 120 3794 81Q3800 70 3802.5 61.5Q3805 53 3805 46Q3805 27 3789 27Q3775 27 3754 42Q3700 84 3654 149.5Q3608 215 3572 287Q3536 359 3510 423ZM4099 666Q4080 666 4068.5 654Q4057 642 4051 626Q4045 610 4043 595Q4041 580 4041 574Q4041 541 4043.5 516.5Q4046 492 4049 467V463Q4049 457 4046.5 451.5Q4044 446 4042 439Q4042 437 4041.5 436Q4041 435 4041 434Q4041 427 4048 420Q4054 415 4064.5 411.5Q4075 408 4083 408Q4087 408 4091 410Q4093 412 4093 414Q4093 421 4088 431Q4083 444 4082 446.5Q4081 449 4081 463Q4081 471 4091 484Q4101 497 4114 509.5Q4127 522 4137.5 531Q4148 540 4150 540Q4156 524 4169 495.5Q4182 467 4197 434Q4212 401 4227 370.5Q4242 340 4252 319Q4257 308 4259 300Q4261 292 4261 288Q4261 284 4260 281.5Q4259 279 4258 278Q4260 266 4277.5 240.5Q4295 215 4320 187.5Q4345 160 4371 141Q4397 122 4417 122Q4423 122 4436 125.5Q4449 129 4461 137Q4473 145 4475 159V163Q4475 165 4474 165Q4473 165 4470 163Q4467 161 4463 161Q4440 161 4413 183.5Q4386 206 4357.5 243.5Q4329 281 4302 326Q4275 371 4251 416Q4227 461 4208.5 498.5Q4190 536 4179 559Q4211 583 4247 593.5Q4283 604 4320 604Q4380 604 4439 581Q4498 558 4549.5 521.5Q4601 485 4636 442Q4678 392 4699.5 339Q4721 286 4721 237Q4721 181 4693 136.5Q4665 92 4607.5 65.5Q4550 39 4461 39Q4397 39 4329 52.5Q4261 66 4198 90Q4135 114 4084.5 146.5Q4034 179 4004.5 217Q3975 255 3975 296Q3975 321 3991 333.5Q4007 346 4027 352Q4047 358 4058 364Q4066 367 4066 371Q4066 377 4055 377Q4043 377 4023 371Q4003 365 3983 353Q3963 341 3950.5 323.5Q3938 306 3941 282Q3941 280 3940 275Q3939 270 3939 266Q3939 218 3967 179Q3995 140 4043.5 110Q4092 80 4153.5 60Q4215 40 4283 30Q4351 20 4417 20Q4476 20 4537.5 29.5Q4599 39 4651 64.5Q4703 90 4734.5 136Q4766 182 4766 255Q4766 335 4730.5 403Q4695 471 4635 521.5Q4575 572 4501.5 600Q4428 628 4352 628Q4301 628 4253.5 615.5Q4206 603 4171 576Q4169 579 4161.5 593.5Q4154 608 4143.5 624.5Q4133 641 4121.5 653.5Q4110 666 4099 666ZM4095 636Q4103 636 4112 619.5Q4121 603 4128 584.5Q4135 566 4137 562Q4126 553 4107.5 533Q4089 513 4076 501Q4076 511 4076.5 546Q4077 581 4083 616Q4087 636 4095 636ZM4859 618Q4814 618 4781 597Q4748 576 4748 533Q4748 510 4762 477Q4772 454 4799 424Q4826 394 4862 365.5Q4898 337 4935 318.5Q4972 300 5002 300Q5013 300 5022 303Q5039 309 5045.5 322Q5052 335 5052 349Q5052 362 5048 374Q5044 386 5038 395Q5020 422 4986.5 443Q4953 464 4918.5 476Q4884 488 4862 490H4860Q4847 490 4847 482Q4847 477 4855 477Q4879 475 4915.5 454.5Q4952 434 4980 412Q4992 402 5008.5 384Q5025 366 5025 349Q5025 331 5008 331Q4999 331 4989.5 335Q4980 339 4974 341Q4945 355 4910 384.5Q4875 414 4846.5 450.5Q4818 487 4807 524Q4804 532 4803 539.5Q4802 547 4802 554Q4802 578 4817.5 588Q4833 598 4855 598Q4888 598 4923 583.5Q4958 569 4991 546Q5024 523 5051.5 496.5Q5079 470 5098 445Q5101 441 5105 440.5Q5109 440 5110 442Q5114 443 5114 447.5Q5114 452 5112 456Q5084 495 5044.5 532Q5005 569 4957.5 593.5Q4910 618 4859 618ZM5045 616Q5038 616 5041 609Q5044 603 5052 581.5Q5060 560 5070.5 530Q5081 500 5092 468Q5103 436 5112.5 408Q5122 380 5128 364Q5130 358 5132 346.5Q5134 335 5140.5 325.5Q5147 316 5163 316Q5193 316 5193 330Q5193 335 5188 347Q5176 374 5162 409Q5148 444 5137 475Q5126 506 5120 523Q5130 509 5152.5 483Q5175 457 5203 427Q5231 397 5261.5 369Q5292 341 5318.5 323.5Q5345 306 5364 306Q5388 306 5388 332Q5388 341 5383 359Q5374 384 5360 407.5Q5346 431 5335 457Q5316 504 5313 533Q5312 537 5312 540.5Q5312 544 5312 548Q5312 588 5339 588Q5354 588 5379 570Q5404 552 5430.5 527Q5457 502 5478 478.5Q5499 455 5507 443Q5510 440 5513 440Q5517 440 5519.5 443Q5522 446 5520 451Q5511 468 5489.5 493.5Q5468 519 5442 544.5Q5416 570 5391 588Q5376 598 5354 606Q5332 614 5310 613Q5282 610 5270 593.5Q5258 577 5258 554Q5258 527 5268.5 496.5Q5279 466 5292 439Q5305 412 5313 398Q5321 382 5321 373Q5321 365 5314 365Q5307 365 5293 374Q5279 383 5255 405Q5233 424 5208 454.5Q5183 485 5159.5 517Q5136 549 5118.5 572Q5101 595 5094 599Q5089 602 5071.5 609Q5054 616 5045 616ZM5540 613Q5522 613 5507.5 605Q5493 597 5486 575Q5485 572 5484.5 569Q5484 566 5484 562Q5484 542 5493 512Q5502 482 5515 454Q5509 462 5501 473.5Q5493 485 5478 503Q5474 507 5469 507Q5462 507 5462 499Q5462 493 5466 489Q5492 456 5512.5 430Q5533 404 5543 386Q5543 384 5549 373.5Q5555 363 5565 344Q5557 345 5551.5 345.5Q5546 346 5542 346Q5535 346 5530 340Q5525 334 5529 325Q5534 311 5551 309Q5568 307 5581 306Q5582 304 5585 304Q5597 282 5608 261Q5619 240 5626.5 226Q5634 212 5634 211Q5654 179 5660 168.5Q5666 158 5676 156Q5687 155 5699.5 157Q5712 159 5716 166Q5719 170 5719 176Q5719 185 5715 193.5Q5711 202 5707 207Q5703 214 5696.5 216.5Q5690 219 5685 229Q5675 248 5663 270Q5651 292 5638 312L5650 311Q5674 309 5695.5 306Q5717 303 5745 304Q5750 304 5755.5 305.5Q5761 307 5761 310Q5761 314 5735 321Q5725 325 5691.5 329.5Q5658 334 5623 338Q5613 357 5605 369.5Q5597 382 5594 388Q5572 434 5554.5 471.5Q5537 509 5535 533Q5534 537 5534 540.5Q5534 544 5534 548Q5534 588 5560 588Q5576 588 5601 570.5Q5626 553 5652 527.5Q5678 502 5699.5 478.5Q5721 455 5729 443Q5732 440 5735 440Q5739 440 5741.5 443Q5744 446 5742 451Q5733 468 5711.5 493.5Q5690 519 5663.5 544.5Q5637 570 5612 588Q5599 598 5579.5 605.5Q5560 613 5540 613ZM5996 613Q5979 613 5964.5 605Q5950 597 5943 575Q5940 566 5940 550Q5940 528 5946 501Q5952 474 5959 455Q5954 457 5940.5 472.5Q5927 488 5907.5 509.5Q5888 531 5864.5 552.5Q5841 574 5816 588Q5791 602 5767 602Q5751 602 5733 592.5Q5715 583 5704 568Q5689 548 5689 527Q5689 500 5707.5 471Q5726 442 5755.5 414.5Q5785 387 5818.5 364.5Q5852 342 5882.5 326.5Q5913 311 5932 306Q5952 300 5977 300Q5991 300 6006 303.5Q6021 307 6031 315Q6039 319 6044 326Q6049 333 6049 341Q6049 349 6042 346Q6034 334 6020.5 330.5Q6007 327 5993 327Q5953 327 5905 353Q5857 379 5819 414Q5807 424 5786.5 448.5Q5766 473 5749 502Q5732 531 5732 555Q5732 568 5739 578Q5743 585 5752 585Q5766 585 5789.5 570Q5813 555 5838 533.5Q5863 512 5883.5 492Q5904 472 5913 463Q5918 458 5932.5 442.5Q5947 427 5964 409Q5981 391 5994.5 378Q6008 365 6012 365Q6017 365 6028.5 367.5Q6040 370 6048 375Q6056 380 6051 388Q6025 426 6009.5 467.5Q5994 509 5991 533Q5990 537 5990 540.5Q5990 544 5990 548Q5990 588 6018 588Q6033 588 6058 570Q6083 552 6109 527Q6135 502 6156.5 478.5Q6178 455 6186 443Q6189 440 6192 440Q6196 440 6199 443.5Q6202 447 6199 452Q6188 470 6167 495Q6146 520 6120 545Q6094 570 6069 588Q6056 598 6036 605.5Q6016 613 5996 613ZM6234 613Q6192 613 6175.5 592Q6159 571 6159 540Q6159 511 6172.5 467Q6186 423 6208 372Q6230 321 6255.5 270.5Q6281 220 6306.5 177.5Q6332 135 6351 109Q6370 84 6392 59Q6414 34 6441 17Q6468 0 6502 0Q6525 0 6541.5 12.5Q6558 25 6558 50Q6558 60 6554.5 73Q6551 86 6543 100Q6482 206 6397.5 296Q6313 386 6219 463Q6215 478 6211.5 490Q6208 502 6206 509Q6205 514 6205 519.5Q6205 525 6205 530Q6205 554 6213 572Q6221 590 6240 590Q6258 590 6284.5 572.5Q6311 555 6338 529.5Q6365 504 6387 480Q6409 456 6418 443Q6421 440 6424 440Q6428 440 6430.5 444Q6433 448 6430 454Q6420 471 6398 496Q6376 521 6349 546.5Q6322 572 6297 591Q6266 613 6234 613ZM6233 423Q6271 397 6312 355.5Q6353 314 6392.5 265Q6432 216 6464.5 168Q6497 120 6517 81Q6523 70 6525.5 61.5Q6528 53 6528 46Q6528 27 6512 27Q6498 27 6477 42Q6423 84 6377 149.5Q6331 215 6295 287Q6259 359 6233 423Z"/></svg><div><a href="#cases">Before and after</a><a href="#services">Treatments</a><a href="#scan">Digital scan</a><a href="#visit">First visit</a><a href="#contact">Hours</a></div><p style="margin-top:18px;font-size:15px;color:var(--mute)">Demo website. The clinic is fictional and the medical text is sample content.</p></footer>
+
+<style>
+@media (max-width:900px) and (max-height:660px){.hero{padding-bottom:42px}.hero h1{font-size:32px}.hero p{margin-top:6px;font-size:16px;line-height:1.7}.hero .row{margin-top:12px}}
+#quick{display:none}#cases,#services{scroll-margin-top:36px}#form{scroll-margin-top:20px}
+@media (min-width:901px){#cases,#services{scroll-margin-top:110px}#form{scroll-margin-top:96px}}
+@media (max-width:900px){#quick{position:fixed;inset:auto 0 0;z-index:30;display:flex;gap:10px;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:rgba(14,13,11,.96);border-top:1px solid var(--line);transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility .3s}#quick.on{transform:none;visibility:visible}
+#quick .btn{flex:1;min-height:50px;padding:0 12px}#quick .main{flex:1.6}
+.say{bottom:calc(76px + 3vh)}.fin{bottom:84px}.fin .btn.main{display:none}#tooth{padding-bottom:92px}footer{padding-bottom:104px}}
+</style>
+<div id="quick"><a class="btn main" href="#form">Book a visit</a><a class="btn" href="#services">Treatments</a></div>
+<script src="/clinic-demo/page.js"></script>
+<script type="module" src="/clinic-demo/stage.js"></script>
+<script type="module" src="/clinic-demo/cases.js"></script>
+</body>
+</html>

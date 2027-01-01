@@ -15,22 +15,54 @@
     const go = to => { cancelAnimationFrame(raf); if (calm) return set(to); const a = s, t0 = performance.now(), d = 1300; (function f(t) { const k = clamp((t - t0) / d), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; set(a + (to - a) * e); if (k < 1) raf = requestAnimationFrame(f); })(t0); };
     r.oninput = () => { cancelAnimationFrame(raf); set(r.value / 100); }; $$('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go)); set(0);
     let W, H, fl = []; const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); fl = Array.from({ length: Math.min(170, W / 9) }, () => { const z = Math.random() ** 2.2; return { x: Math.random() * W, y: Math.random() * H, z, r: .8 + z * 3.4, v: 22 + z * 58, p: Math.random() * 7 }; }); };
-    size(); addEventListener('resize', size);
+    size(); addEventListener('resize', () => { if (hero.clientWidth !== W || Math.abs(hero.clientHeight - H) > 1) size(); });
     if (!calm) { let t0 = 0; jobs.push(t => { const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (scrollY > H || s > .995) { if (s > .995) c.clearRect(0, 0, W, H); return; } c.clearRect(0, 0, W, H); const edge = (1 - s) * W; c.fillStyle = '#fff'; for (const f of fl) { f.y += f.v * dt; f.x += Math.sin(t / 1400 + f.p) * 9 * dt + 5 * dt; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > edge) continue; c.globalAlpha = .28 + .5 * (1 - f.z); c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); } c.globalAlpha = 1; }); }
   }
 
   /* the heat pump opens as you scroll */
   const ins = $('.inside');
   if (ins) {
-    const N = 42, cv = $('canvas', ins), c = cv.getContext('2d'), im = Array(6), steps = $$('.step', ins), bars = $$('li i', ins), stop = [0, 9, 21, 31, 41]; let cur = -1, shown = -1;
-    // 42 pictures in 6 files of 7, one under the other
-    const draw = () => { let i = Math.round(cur), k = -1; for (let d = 0; d < N && k < 0; d++) for (const j of [i - d, i + d]) if (im[Math.floor(j / 7)] && j >= 0) { k = j; break; } if (k < 0 || k === shown) return; shown = k; const a = im[Math.floor(k / 7)], aw = a.width, ah = a.height / 7, W = cv.width, H = cv.height, m = W < H, z = m ? Math.max(W / aw, Math.min(W / aw * 1.5, H * .6 / ah)) : Math.max(W / aw, H / ah), w = aw * z, h = ah * z; if (m) ins.style.setProperty('--b', (60 * W / cv.clientWidth + h) / (W / cv.clientWidth) + 'px'); c.drawImage(a, 0, (k % 7) * ah, aw, ah, m ? clamp(W / 2 - w * .62, W - w, 0) : (W - w) / 2, m ? 60 * W / cv.clientWidth : (H - h) / 2, w, h); };
-    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; shown = -1; draw(); };
-    const load = () => { for (let i = 0; i < 6; i++) { const a = new Image; a.onload = async () => { try { await a.decode(); } catch {} im[i] = a; shown = -1; draw(); }; a.src = `${ins.dataset.src}open-${i}.webp`; } };
-    new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '900px' }).observe(ins);
+    const cv = $('canvas', ins), c = cv.getContext('2d', { alpha: false }), steps = $$('.step', ins), bars = $$('li i', ins);
+    const FX = .2867, FW = .6666; // the part of the picture that the phone file holds
+    let N = 0, STOPS = [0, 0, 0, 0, 0], blobs = [], ready = new Map, busy = new Set, kind = '', near = false, pos = 0, drawn = '', step = -1, W = 0, H = 0, box = [0, 0, 0, 0];
+    const unpack = b => self.createImageBitmap ? createImageBitmap(b) : new Promise((y, n) => { const a = new Image; a.onload = () => y(a); a.onerror = n; a.src = URL.createObjectURL(b); });
+    // keep every sixth picture, and the ones around the current place; unpack the nearest first
+    const fill = () => {
+      if (!N) return; const at = Math.round(pos * (N - 1)), R = 13, keep = i => i % 6 === 0 || i === N - 1 || Math.abs(i - at) <= R;
+      for (const [i, b] of ready) if (!keep(i)) { b.close?.(); ready.delete(i); }
+      const want = []; for (let i = 0; i < N; i++) if (keep(i) && blobs[i] && !ready.has(i) && !busy.has(i)) want.push(i);
+      want.sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
+      for (const i of want.slice(0, 4 - busy.size)) { const k = kind; busy.add(i); unpack(blobs[i]).then(b => { busy.delete(i); if (k === kind) ready.set(i, b); else b.close?.(); drawn = ''; fill(); }, () => { busy.delete(i); blobs[i] = null; }); }
+    };
+    const load = async k => {
+      const r = await fetch(`${ins.dataset.src}${k}.bin`), rd = r.body?.getReader(); let buf = new Uint8Array(3e6), n = 0, idx = null, off = 0, done = 0;
+      const add = v => { if (n + v.length > buf.length) { const b = new Uint8Array((n + v.length) * 1.5 | 0); b.set(buf.subarray(0, n)); buf = b; } buf.set(v, n); n += v.length; };
+      const cut = () => { if (!idx && n > 4) { const l = new DataView(buf.buffer).getUint32(0, true); if (n >= 4 + l) { const j = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + l))); idx = j.sizes; STOPS = j.stops.map(x => x / (idx.length - 1)); off = 4 + l; N = idx.length; blobs = Array(N); } } if (idx) { while (done < N && n >= off + idx[done]) { blobs[done] = new Blob([buf.slice(off, off + idx[done])], { type: 'image/webp' }); off += idx[done++]; } fill(); } };
+      if (rd) for (;;) { const { value, done: end } = await rd.read(); if (k !== kind) return rd.cancel(); if (end) break; add(value); cut(); } else { add(new Uint8Array(await r.arrayBuffer())); cut(); }
+    };
+    const size = () => {
+      const w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return; W = w; H = h; // phones fire resize whenever the address bar moves
+      const d = Math.min(devicePixelRatio || 1, 2), up = w < h, k = up && w <= 600 && w * .9375 <= h * .6 ? 'phone' : 'wide'; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingQuality = 'high';
+      const z = up ? Math.max(w, Math.min(w * 1.5, h * .6 * 1.6)) : Math.max(w, h * 1.6), ih = z / 1.6, x = up ? clamp(w / 2 - z * .62, w - z, 0) : (w - z) / 2, y = up ? 60 : (h - ih) / 2;
+      box = k === 'phone' ? [x + z * FX, y, z * FW, ih] : [x, y, z, ih]; if (up) ins.style.setProperty('--b', y + ih + 'px');
+      if (k !== kind) { kind = k; N = 0; ready.forEach(b => b.close?.()); ready.clear(); busy.clear(); if (near) load(k); } drawn = '';
+    };
+    const nearest = i => { for (let d = 0; d < N; d++) for (const j of [i - d, i + d]) if (ready.has(j)) return j; return -1; };
+    const draw = () => {
+      if (!N || !ready.size) return; const f = pos * (N - 1); let a = Math.floor(f + .001), t = f - a; if (t < .04) t = 0; if (t > .96) { a++; t = 0; }
+      if (!ready.has(a) || (t && !ready.has(a + 1))) { a = nearest(Math.round(f)); t = 0; } const key = a + ':' + t.toFixed(2); if (key === drawn || a < 0) return; drawn = key;
+      if (box[1] > 0) { c.fillStyle = '#adb3b4'; c.fillRect(0, 0, W, box[1] + 1); } c.drawImage(ready.get(a), ...box); if (t) { c.globalAlpha = t; c.drawImage(ready.get(a + 1), ...box); c.globalAlpha = 1; }
+    };
+    new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); near = true; load(kind); } }, { rootMargin: '1200px' }).observe(ins);
     size(); addEventListener('resize', size);
-    const at = () => { const b = ins.getBoundingClientRect(), p = clamp(-b.top / (b.height - innerHeight)) * 4.999, i = Math.min(4, Math.floor(p)), f = p - i; const a = stop[i], n = stop[i + 1] ?? a, e = clamp((f - .5) / .5); steps.forEach((s, j) => s.classList.toggle('now', j === i && (f < .74 || i === 4))); bars.forEach((x, j) => x.style.setProperty('--f', j < i ? 1 : j === i ? f : 0)); return a + (n - a) * (e * e * (3 - 2 * e)); };
-    jobs.push(() => { const b = ins.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) return; const t = at(); cur = cur < 0 || calm ? t : cur + (t - cur) * .22; draw(); });
+    let t0 = 0, last = -1;
+    jobs.push(t => {
+      const dt = Math.min(.05, (t - t0) / 1000); t0 = t; const b = ins.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) return;
+      const p = clamp(-b.top / (b.height - H)) * 4.999, i = Math.min(4, Math.floor(p)), f = p - i, e = clamp((f - .2) / .72), to = STOPS[i] + ((STOPS[i + 1] ?? 1) - STOPS[i]) * e * e * (3 - 2 * e);
+      const now = i === 4 || f < .55 ? i : f > .9 ? i + 1 : -1; if (now !== step) { step = now; steps.forEach((s, j) => s.classList.toggle('now', j === now)); }
+      if (Math.abs(p - last) > .002) { last = p; bars.forEach((x, j) => x.style.transform = `scaleX(${clamp(p - j)})`); }
+      const d = to - pos; pos = calm || Math.abs(d) < .0004 ? to : pos + d * (1 - Math.exp(-dt * 13)); if (d) fill(); draw();
+    });
   }
 
   /* pictures: uncover once, then drift a little */

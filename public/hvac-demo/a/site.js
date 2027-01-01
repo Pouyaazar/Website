@@ -32,7 +32,7 @@
     const here = b => self.createImageBitmap ? createImageBitmap(b) : new Promise((y, n) => { const a = new Image; a.onload = () => y(a); a.onerror = n; a.src = URL.createObjectURL(b); });
     // keep every sixth picture, and the ones around the current place; unpack the nearest first
     const fill = () => {
-      if (!N) return; const at = Math.round(pos * (N - 1)), R = Math.round(N / 6) + 4, keep = i => i % 8 === 0 || i === N - 1 || Math.abs(i - at) <= R;
+      if (!N) return; const at = Math.round(pos * (N - 1)), R = Math.min(20, Math.round(N / 6) + 4), keep = i => i % 10 === 0 || i === N - 1 || Math.abs(i - at) <= R;
       for (const [i, b] of ready) if (!keep(i)) { b.close?.(); ready.delete(i); }
       const want = []; for (let i = 0; i < N; i++) if (keep(i) && blobs[i] && !ready.has(i) && !busy.has(i)) want.push(i);
       want.sort((a, b) => Math.abs(a - at) - Math.abs(b - at));

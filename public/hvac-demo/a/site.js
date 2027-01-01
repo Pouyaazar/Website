@@ -45,9 +45,9 @@
       if (rd) for (;;) { const { value, done: end } = await rd.read(); if (k !== kind) return rd.cancel(); if (end) break; add(value); cut(); } else { add(new Uint8Array(await r.arrayBuffer())); cut(); }
     };
     const size = () => {
-      const w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return; W = w; H = h; // phones fire resize whenever the address bar moves
-      const d = Math.min(devicePixelRatio || 1, 2), up = w < h, k = up && w <= 600 && w * .9375 <= h * .6 ? 'phone' : 'wide'; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingQuality = 'high';
-      const z = up ? Math.max(w, Math.min(w * 1.5, h * .6 * 1.6)) : Math.max(w, h * 1.6), ih = z / 1.6, x = up ? clamp(w / 2 - z * .62, w - z, 0) : (w - z) / 2, y = up ? 60 : (h - ih) / 2;
+      const st = $('.stick', ins), w = st.clientWidth, h = st.clientHeight; if (w === W && h === H) return; W = w; H = h; // phones fire resize whenever the address bar moves
+      const d = Math.min(devicePixelRatio || 1, 2), up = w < h, k = up && w <= 600 && w * .9375 <= h * .6 ? 'phone' : 'wide'; const z = up ? Math.max(w, Math.min(w * 1.5, h * .6 * 1.6)) : Math.max(w, h * 1.6), ih = z / 1.6, x = up ? clamp(w / 2 - z * .62, w - z, 0) : (w - z) / 2, y = up ? 60 : (h - ih) / 2;
+      const ch = up ? Math.ceil(y + ih) : h; cv.style.height = ch + 'px'; cv.width = w * d; cv.height = ch * d; c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingQuality = 'high'; // only the part with the picture
       box = k === 'phone' ? [x + z * FX, y, z * FW, ih] : [x, y, z, ih]; if (up) ins.style.setProperty('--b', y + ih + 'px');
       if (k !== kind) { kind = k; N = 0; ready.forEach(b => b.close?.()); ready.clear(); busy.clear(); if (near) load(k); } drawn = '';
     };
